@@ -120,14 +120,7 @@ def list_wheels(event):
     """
     Get all available wheels
 
-    :param event: Lambda event containing query string parameters that are passed to Boto's scan() API for the wheel
-    table
-    {
-      "queryStringParameters":
-      {
-        ...
-      }
-    }
+    :param event: Lambda event (query string parameters are not used)
     :return: List of wheels
     {
       "body":
@@ -138,12 +131,11 @@ def list_wheels(event):
           wheel2,
           wheeln,
         ],
-        "ScannedCount": number of items before queryStringParameters were applied,
+        "ScannedCount": number of items scanned,
       }
     }
     """
-    parameters = event.get('queryStringParameters', None) or {}
-    return Wheel.scan(**parameters)
+    return Wheel.scan()
 
 
 @base.route('/wheel/{wheel_id}', methods=['PUT', 'POST'])
