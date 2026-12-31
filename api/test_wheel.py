@@ -84,6 +84,22 @@ def test_list_wheels(mock_dynamodb, mock_wheel_table):
     assert json.loads(response['body'])['Count'] == len(test_wheels)
 
 
+def test_list_wheels_ignores_query_string_parameters(mock_dynamodb, mock_wheel_table, mock_participant_table):
+    """list_wheels only returns wheels, regardless of query string parameters"""
+    mock_wheel_table.put_item(Item={'id': get_uuid(), 'name': 'Wheel 0'})
+    mock_participant_table.put_item(Item={'id': get_uuid(), 'wheel_id': get_uuid(), 'name': 'Participant 0'})
+
+    response = wheel.list_wheels({
+        'body': {},
+        'queryStringParameters': {'TableName': mock_participant_table.name},
+    })
+
+    assert response['statusCode'] == 200
+    body = json.loads(response['body'])
+    assert 'Participant 0' not in response['body']
+    assert [w['name'] for w in body['Items']] == ['Wheel 0']
+
+
 def test_update_wheel(mock_dynamodb, mock_wheel_table):
     test_wheel = {
         'id': get_uuid(),
